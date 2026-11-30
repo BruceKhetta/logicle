@@ -8,7 +8,7 @@ const recommended = stockModels.filter(
   (m) => m.tags?.includes('latest') && !m.tags.includes('obsolete')
 )
 
-describe('October 2026 model catalog', () => {
+describe('Stock model catalog', () => {
   test('preserves every previous provider, saved ID, and routed model', () => {
     for (const previous of previousRoutes) {
       expect(
@@ -22,17 +22,24 @@ describe('October 2026 model catalog', () => {
     expect(new Set(keys).size).toBe(keys.length)
   })
 
-  test('offers the eight validated models directly and through Logicle Cloud', () => {
+  test('offers the nine recommended models directly and through Logicle Cloud', () => {
     const ids = [
-      'gpt-6.1-sol',
+      'gpt-6.2-sol',
       'gpt-6.1-terra',
       'gpt-6-luna',
       'claude-opus-5-5',
       'claude-sonnet-5-5',
       'claude-haiku-5-5',
       'gemini-4-argon',
-      'gemini-3.8-flash',
+      'gemini-4-hydrogen',
+      'gemini-4-neon',
     ]
+    expect(
+      recommended
+        .filter((m) => m.provider === 'logiclecloud')
+        .map((m) => m.id)
+        .sort()
+    ).toEqual(ids.sort())
     for (const id of ids) {
       expect(recommended.filter((m) => m.id === id)).toHaveLength(2)
     }
@@ -42,7 +49,9 @@ describe('October 2026 model catalog', () => {
     expect(stockModels.some((m) => m.id.startsWith('perplexity/preset/'))).toBe(false)
     expect(
       stockModels.some(
-        (m) => m.provider === 'gcp-vertex' && ['gemini-4-argon', 'gemini-3.8-flash'].includes(m.id)
+        (m) =>
+          m.provider === 'gcp-vertex' &&
+          ['gemini-4-argon', 'gemini-4-hydrogen', 'gemini-4-neon'].includes(m.id)
       )
     ).toBe(false)
   })
@@ -64,6 +73,17 @@ describe('October 2026 model catalog', () => {
     const alias = stockModels.find((m) => m.provider === 'gcp-vertex' && m.id === 'gemini-1.5-pro')!
     expect(alias.name).toContain('2.5 Pro')
     expect(alias.context_length).toBe(1_000_000)
+  })
+
+  test('allows a legacy Cloud alias after the direct provider shutdown', () => {
+    const direct = stockModels.find(
+      (m) => m.provider === 'anthropic' && m.id === 'claude-sonnet-4'
+    )!
+    const cloud = stockModels.find((m) => m.provider === 'logiclecloud' && m.id === direct.id)!
+    const date = new Date('2026-11-30')
+    expect(cloud.model).toBe(direct.model)
+    expect(modelRetirementMessage(direct, date)).toContain('claude-sonnet-5-5')
+    expect(modelRetirementMessage(cloud, date)).toBeUndefined()
   })
 
   test('distinguishes future deprecation from retirement and never substitutes models', () => {

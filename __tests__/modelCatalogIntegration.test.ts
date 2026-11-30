@@ -10,12 +10,7 @@ vi.mock('@/lib/logging', () => ({ loggingFetch: undefined }))
 afterEach(() => vi.unstubAllGlobals())
 
 const models = stockModels.filter(
-  (m) =>
-    m.id === m.model &&
-    m.tags?.includes('latest') &&
-    !m.tags.includes('obsolete') &&
-    m.provider !== 'logiclecloud' &&
-    m.owned_by !== 'perplexity'
+  (m) => m.id === m.model && m.tags?.includes('latest') && !m.tags.includes('obsolete')
 )
 
 const tool = {
@@ -157,7 +152,12 @@ describe('catalog models with the installed provider SDKs (mock HTTP, no provide
       )
       vi.stubGlobal('fetch', fetch)
       const languageModel = createLanguageModelBasic(
-        { providerType: model.provider, apiKey: 'test', provisioned: false } as ProviderConfig,
+        {
+          providerType: model.provider,
+          endPoint: 'https://proxy.test',
+          apiKey: 'test',
+          provisioned: false,
+        } as ProviderConfig,
         model
       )
       const result = await languageModel.doGenerate(options(model.owned_by))
@@ -169,7 +169,13 @@ describe('catalog models with the installed provider SDKs (mock HTTP, no provide
       const body = JSON.parse(request.body as string)
       if (model.owned_by === 'google')
         expect(url).toContain(`/models/${model.model}:generateContent`)
-      else expect(body.model).toBe(model.model)
+      else
+        expect(body.model).toBe(
+          model.provider === 'logiclecloud' && model.owned_by === 'openai'
+            ? `openai/${model.model}`
+            : model.model
+        )
+      if (model.provider === 'logiclecloud') expect(new URL(url).origin).toBe('https://proxy.test')
       expect(JSON.stringify(body)).toContain('AQID')
       expect(JSON.stringify(body)).toContain('BAUG')
       if (model.owned_by === 'openai') {
@@ -204,7 +210,12 @@ describe('catalog models with the installed provider SDKs (mock HTTP, no provide
       )
     )
     const languageModel = createLanguageModelBasic(
-      { providerType: model.provider, apiKey: 'test', provisioned: false } as ProviderConfig,
+      {
+        providerType: model.provider,
+        endPoint: 'https://proxy.test',
+        apiKey: 'test',
+        provisioned: false,
+      } as ProviderConfig,
       model
     )
     const result = await languageModel.doStream(options(model.owned_by))

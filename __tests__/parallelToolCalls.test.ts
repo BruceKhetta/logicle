@@ -1,4 +1,4 @@
-import { gpt61SolModel } from '@/lib/chat/models/openai'
+import { gpt62SolModel } from '@/lib/chat/models/openai'
 import {
   claude55OpusModel,
   claude55SonnetModel,
@@ -568,7 +568,7 @@ describe('providerOptions: Gemini thinking config is forwarded', () => {
 
 describe('current catalog provider options', () => {
   test('forces GPT-6 reasoning with stateless Responses API requests', () => {
-    const assistant = makeAssistant({}, gpt61SolModel)
+    const assistant = makeAssistant({}, gpt62SolModel)
     const target = asTestableAssistant(assistant)
     target.languageModel = { provider: 'openai.responses' }
     expect(target.providerOptions([])).toMatchObject({
@@ -610,7 +610,7 @@ describe('current catalog provider options', () => {
 
 describe('unsupported current-model settings', () => {
   test('rejects reasoning none on Sol with an actionable error', () => {
-    const assistant = makeAssistant({}, gpt61SolModel, { reasoning_effort: 'none' })
+    const assistant = makeAssistant({}, gpt62SolModel, { reasoning_effort: 'none' })
     const target = asTestableAssistant(assistant)
     target.languageModel = { provider: 'openai.responses' }
     expect(() => target.providerOptions([])).toThrow('does not support reasoning effort none')

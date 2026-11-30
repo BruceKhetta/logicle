@@ -101,7 +101,6 @@ const legacyPerplexityModels: LlmModel[] = [
 export const perplexityModels: LlmModel[] = legacyPerplexityModels.map(
   (model): LlmModel => ({
     ...model,
-    tags:
-      model.id === 'sonar-pro' || model.id === 'sonar-deep-research' ? ['latest'] : ['obsolete'],
+    tags: ['obsolete'],
   })
 )

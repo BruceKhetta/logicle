@@ -530,6 +530,13 @@ export const gpt61SolModel: LlmModel = {
   tags: ['latest'],
 }
 
+export const gpt62SolModel: LlmModel = {
+  ...gpt61SolModel,
+  id: 'gpt-6.2-sol',
+  model: 'gpt-6.2-sol',
+  name: 'GPT-6.2 Sol',
+}
+
 export const gpt61TerraModel: LlmModel = {
   ...gpt61SolModel,
   id: 'gpt-6.1-terra',
@@ -564,6 +571,7 @@ export const gptLatest: LlmModel = {
 }
 
 const legacyOpenaiModels: LlmModel[] = [
+  gpt61SolModel,
   gptLatest,
   gptChatLatestModel,
   gpt35Model,
@@ -599,7 +607,7 @@ const legacyOpenaiModels: LlmModel[] = [
 // Preserve every persisted ID and its routing; obsolete is a catalog decision,
 // not a claim that the provider has retired every older model.
 export const openaiModels: LlmModel[] = [
-  gpt61SolModel,
+  gpt62SolModel,
   gpt61TerraModel,
   gpt6LunaModel,
   ...legacyOpenaiModels.map((model): LlmModel => ({ ...model, tags: ['obsolete'] })),

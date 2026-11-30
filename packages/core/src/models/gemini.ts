@@ -47,8 +47,26 @@ export const gemini38FlashModel: LlmModel = {
   description: 'Fast general-purpose model with configurable thinking levels.',
 }
 
-export const geminiModels: LlmModel[] = [
+export const geminiStudioCatalog: LlmModel[] = [
+  {
+    ...gemini4ArgonModel,
+    id: 'gemini-4-hydrogen',
+    model: 'gemini-4-hydrogen',
+    name: 'Gemini 4 Hydrogen',
+    description: 'Everyday coding, visual tasks, and tool use.',
+  },
   gemini4ArgonModel,
-  gemini38FlashModel,
+  {
+    ...gemini4ArgonModel,
+    id: 'gemini-4-neon',
+    model: 'gemini-4-neon',
+    name: 'Gemini 4 Neon',
+    description: 'Fast reasoning for demanding engineering and knowledge work.',
+  },
+  { ...gemini38FlashModel, tags: ['obsolete'] },
+]
+
+export const geminiModels: LlmModel[] = [
+  ...geminiStudioCatalog,
   ...legacyGeminiModels.map((model): LlmModel => ({ ...model, tags: ['obsolete'] })),
 ]
