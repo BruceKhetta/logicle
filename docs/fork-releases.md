@@ -9,11 +9,12 @@ The separate manual live-provider workflow requires provider credentials.
 
 ## Publish an application release
 
-Push a new stable version tag such as `v1.2.0` on a commit in the default
+Push a new stable fork tag in the form `nh-vX.Y.Z` on a commit in the default
 branch's history. The **Release fork image** workflow validates the tag and
 runs CI against that commit. After CI passes, it publishes
-`ghcr.io/brucekhetta/logicle:1.2.0` for `linux/amd64` and `linux/arm64`.
-The image tag and `APP_VERSION` use the version without the leading `v`.
+an image for `linux/amd64` and `linux/arm64`. For the first release, the Git
+tag `nh-v1.0.0` produces `ghcr.io/brucekhetta/logicle:nh-v1.0.0` with
+`APP_VERSION=1.0.0`.
 
 After the image is published, the workflow creates a GitHub Release for
 the Git tag and records the immutable image digest in the release notes.
@@ -21,7 +22,7 @@ the Git tag and records the immutable image digest in the release notes.
 ## Promote an image to latest
 
 Run **Promote fork image to latest (manual)** with the published image
-version, for example `1.2.0`, to update the GHCR `latest` tag.
+tag, for example `nh-v1.0.0`, to update the GHCR `latest` tag.
 
 ## MCP file analyzer: manual, versioned releases
 
