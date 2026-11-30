@@ -1,60 +1,27 @@
-# Fork CI and manual releases
-
-This fork publishes container images to `ghcr.io/brucekhetta/logicle` and
-GitHub Releases to `BruceKhetta/logicle`. It does not publish charts, Docker
-Hub images, or coverage to GitHub Pages. Existing chart sources are retained
-for future use; no chart package is published by the workflows.
+# Fork CI and image releases
 
 ## Tests
 
-`Basic CI` runs on pushes, can be started manually, and is reused by the
-release workflow. It checks release-version validation, provider mocks, TypeScript types, the frontend bundle budget, unit
-coverage, and Docker smoke/integration tests using SQLite and PostgreSQL.
-Coverage is available as the `coverage` workflow artifact.
+Basic CI runs on branch pushes, manual dispatch, and application releases.
+It checks provider mocks, TypeScript types, the frontend bundle budget, unit
+coverage, and Docker smoke and integration tests with SQLite and PostgreSQL.
+The separate manual live-provider workflow requires provider credentials.
 
-The separate manual live-provider workflow requires the fork's own provider
-credentials; ordinary CI and release validation use mocked providers.
+## Publish an application release
 
-## Publish a version
+Push a new stable version tag such as `v1.2.0` on a commit in the default
+branch's history. The **Release fork image** workflow validates the tag and
+runs CI against that commit. After CI passes, it publishes
+`ghcr.io/brucekhetta/logicle:1.2.0` for `linux/amd64` and `linux/arm64`.
+The image tag and `APP_VERSION` use the version without the leading `v`.
 
-After these workflow changes are available on the fork's default branch,
-open **Actions → Publish fork release (manual) → Run workflow**. Select the
-branch containing the changes to publish and supply:
+After the image is published, the workflow creates a GitHub Release for
+the Git tag and records the immutable image digest in the release notes.
 
-| Input          | Example   | Meaning                                                                                |
-| -------------- | --------- | -------------------------------------------------------------------------------------- |
-| `upstream_tag` | `v0.36.0` | Exact existing upstream base tag included in the selected commit's history.            |
-| `nh_tag`       | `1`       | Manual fork suffix; lowercase letters and numbers, with dots or hyphens as separators. |
+## Promote an image to latest
 
-This example produces:
-
-- Image and application version: `0.36.0-nh-1`.
-- Container image: `ghcr.io/brucekhetta/logicle:0.36.0-nh-1`.
-- Git tag and GitHub Release: `v0.36.0-nh-1`.
-
-The workflow validates inputs, verifies that the upstream tag is an ancestor
-of the selected commit, and refuses an existing fork release tag. It runs
-the complete CI before building and publishing the image. The GitHub Release
-then records the selected commit, upstream base and published image digest.
-All jobs use the same selected commit, even if the branch moves during the run.
-
-The workflow only runs publication jobs in `BruceKhetta/logicle`. GHCR paths
-are normalized to lowercase. Publication uses the fork's `GITHUB_TOKEN` with
-`packages: write` and `contents: write`; no Docker Hub credentials are needed.
-GitHub Actions and package/release writes must be permitted by the repository
-and account policies. Newly published package visibility must be configured
-on GitHub if anonymous pulls are required.
-
-`0.36.0-nh-1` has SemVer prerelease syntax. Neither the container's `latest`
-tag nor GitHub's latest-release designation is updated automatically. To
-promote a tested image, manually run **Promote fork image to latest (manual)**
-with `version: 0.36.0-nh-1` (without the `v` prefix). This updates only the
-fork's GHCR `latest` tag.
-
-Image publication and GitHub Release creation are separate operations. If
-the image push succeeds but release creation fails, the image can already
-exist; inspect the failed step before retrying. Choose a new suffix for a
-new release instead of overwriting an existing release tag.
+Run **Promote fork image to latest (manual)** with the published image
+version, for example `1.2.0`, to update the GHCR `latest` tag.
 
 ## MCP file analyzer: manual, versioned releases
 
