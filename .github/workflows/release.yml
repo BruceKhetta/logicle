@@ -3,7 +3,7 @@ name: Release fork image
 on:
   push:
     tags:
-      - 'v*'
+      - 'nh-v*'
 
 permissions:
   contents: read
@@ -34,15 +34,15 @@ jobs:
           RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo '::error::Expected a stable release tag such as v1.2.0'
+          if [[ ! "$RELEASE_TAG" =~ ^nh-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo '::error::Expected a stable release tag such as nh-v1.0.0'
             exit 1
           fi
           if ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$RELEASE_BRANCH"; then
             echo '::error::The tagged commit must belong to the default branch'
             exit 1
           fi
-          echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "version=${RELEASE_TAG#nh-v}" >> "$GITHUB_OUTPUT"
           image=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
           echo "image=ghcr.io/$image" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -90,7 +90,7 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.version }}
+          tags: ${{ needs.prepare.outputs.image }}:${{ github.ref_name }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ needs.prepare.outputs.commit }}
@@ -113,12 +113,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
           IMAGE: ${{ needs.prepare.outputs.image }}
-          VERSION: ${{ needs.prepare.outputs.version }}
           DIGEST: ${{ needs.publish.outputs.digest }}
         run: |
           set -euo pipefail
           printf -v notes 'Container image: `%s:%s`\n\nImmutable image reference: `%s@%s`\n' \
-            "$IMAGE" "$VERSION" "$IMAGE" "$DIGEST"
+            "$IMAGE" "$RELEASE_TAG" "$IMAGE" "$DIGEST"
           gh release create "$RELEASE_TAG" \
             --verify-tag \
             --title "$RELEASE_TAG" \

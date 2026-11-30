@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Published image tag (e.g. 1.0.1)'
+        description: 'Published image tag (e.g. nh-v1.0.0)'
         required: true
         type: string
 
