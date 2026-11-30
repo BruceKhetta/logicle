@@ -97,7 +97,9 @@ jobs:
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
           cache-from: type=gha,scope=docker-build
           cache-to: type=gha,mode=min,scope=docker-build
-          build-args: APP_VERSION=${{ needs.prepare.outputs.version }}
+          build-args: |
+            APP_VERSION=${{ needs.prepare.outputs.version }}
+            FILE_ANALYZER_IMAGE=${{ needs.tests.outputs.file_analyzer_image }}
 
   release:
     needs: [prepare, publish]

@@ -1,59 +1,88 @@
-# Fork CI and manual image publication
-
-This fork publishes container images to `ghcr.io/brucekhetta/logicle`.
-The workflows do not create Git tags or GitHub Releases, or publish charts,
-Docker Hub images, or coverage to GitHub Pages.
+# Fork CI and image releases
 
 ## Tests
 
-`Basic CI` runs on every push, can be started manually, and is reused by the
-image publication workflow. It checks provider mocks, TypeScript types,
-the frontend bundle budget, unit coverage, and Docker smoke/integration
-tests using SQLite and PostgreSQL.
-Coverage is available as the `coverage` workflow artifact.
+Basic CI runs on branch pushes, manual dispatch, and application releases.
+It checks provider mocks, TypeScript types, the frontend bundle budget, unit
+coverage, and Docker smoke and integration tests with SQLite and PostgreSQL.
+The separate manual live-provider workflow requires provider credentials.
 
-The separate manual live-provider workflow requires the fork's own provider
-credentials; ordinary CI uses mocked providers.
+## Publish an application release
 
-## Publish an image
+Push a new stable version tag such as `v1.2.0` on a commit in the default
+branch's history. The **Release fork image** workflow validates the tag and
+runs CI against that commit. After CI passes, it publishes
+`ghcr.io/brucekhetta/logicle:1.2.0` for `linux/amd64` and `linux/arm64`.
+The image tag and `APP_VERSION` use the version without the leading `v`.
 
-Open **Actions → Publish fork image (manual) → Run workflow**. Select the
-branch containing the changes to publish and supply the single input `tag`,
-for example `1.0.1`.
-
-The supplied value is used unchanged for the image tag and `APP_VERSION`:
-
-- Container image: `ghcr.io/brucekhetta/logicle:1.0.1`.
-- Application version: `1.0.1`.
-
-There is no upstream lookup, ancestry check, SemVer validation, automatic
-prefix or suffix, or check for an existing tag. Docker and the registry
-apply their normal image-tag constraints. Publishing the same tag again
-updates it to the newly built image.
-
-Each new application image tag includes `linux/amd64` and `linux/arm64`.
-Docker Desktop on Apple Silicon selects the ARM64 image automatically.
-
-The workflow runs the complete CI before building and publishing the image.
-All jobs use the selected commit, even if the branch moves during the run.
-Publication jobs only run in `BruceKhetta/logicle`. GHCR paths are normalized
-to lowercase. Publication uses the fork's `GITHUB_TOKEN` with `packages: write`
-and `contents: read`; no Docker Hub credentials are needed.
+After the image is published, the workflow creates a GitHub Release for
+the Git tag and records the immutable image digest in the release notes.
 
 ## Promote an image to latest
 
-To promote a published image, manually run
-**Promote fork image to latest (manual)** with `version: 1.0.1`.
-This updates the fork's GHCR `latest` tag. Publishing an image does not
-otherwise update `latest` unless `latest` itself is supplied as the image tag.
+Run **Promote fork image to latest (manual)** with the published image
+version, for example `1.2.0`, to update the GHCR `latest` tag.
 
-## File analyzer
+## MCP file analyzer: manual, versioned releases
 
-The application Dockerfile uses the fork's versioned analyzer image,
-`ghcr.io/brucekhetta/logicle:mcp-file-analyzer-1.0.0`. Docker selects the
-analyzer for each target platform and copies its launcher and Node.js runtime
-files into the application image. Users run a single Logicle container.
+**Build and publish MCP file analyzer** runs only through `workflow_dispatch`.
+It builds the local sources with `packages/file-analyzer/Dockerfile` for
+`linux/amd64` and `linux/arm64` and publishes to the same
+`ghcr.io/brucekhetta/logicle` package as the application. No separate repository
+or package is created.
 
-The analyzer has its own version. To upgrade it, publish the new version with
-**Build and publish MCP file analyzer**, then update `FILE_ANALYZER_IMAGE` in
-the application Dockerfile.
+A manual release publishes only `mcp-file-analyzer-<version>`, for example
+`mcp-file-analyzer-1.0.0`. It does not publish commit tags, application tags, or
+`latest`. Neither ordinary pushes nor application releases invoke this workflow.
+There is no automatic fallback build when the required image is unavailable.
+Existing registry images are not deleted by this change.
+
+### Ordinary CI and application releases
+
+Push CI still checks analyzer source as part of the normal unit tests. It does
+not repeat the analyzer's dedicated multi-platform build and packaging tests or
+push analyzer images. Its registry permissions are read-only.
+
+Before building the application, the Docker job reads `FILE_ANALYZER_IMAGE` from
+the checked-out app Dockerfile, resolves that released version to its registry
+manifest digest, and passes the digest into the app build and smoke tests. The
+reusable CI exports this reference as `file_analyzer_image`; the application
+release uses that same digest. The release validation caller needs only
+`packages: read`; the final application publication job retains its own write
+permission for publishing the application.
+
+If the configured version is missing or unreadable, CI fails with instructions
+to publish it manually and check GHCR access. It never publishes on behalf of
+a normal CI run. Workflow policy tests guard against reintroducing an automatic
+call to the analyzer publisher.
+
+### Publishing or upgrading the analyzer
+
+1. Make the manual workflow available on the default branch.
+2. Open **Actions → Build and publish MCP file analyzer → Run workflow**.
+3. Select the source branch and set the component version, initially `1.0.0`.
+4. After publication succeeds, set the app Dockerfile's `FILE_ANALYZER_IMAGE`
+   default to the released version (or its digest). The initial default already
+   selects `ghcr.io/brucekhetta/logicle:mcp-file-analyzer-1.0.0`.
+5. Run ordinary app CI/release using that published dependency.
+
+For changes to the analyzer, choose a new component version, publish it manually,
+and explicitly update the Dockerfile pin when the app should adopt it. A source
+change alone does not upgrade the MCP runtime imported into the application.
+A manual rerun of an existing version may reassign its tag; use a new version
+for changed contents. CI and app release builds preserve the exact digest they
+resolved and tested in that execution.
+
+The manual workflow validates tags, runtime packaging, TypeScript and focused
+analyzer tests before building. Native image checks run for each target platform
+before publication. Only `BruceKhetta/logicle` may publish; authentication uses
+the existing `GITHUB_TOKEN`. Component publication creates no Git tag or GitHub
+Release and does not deploy anything. GHCR read access or public package
+visibility is needed for pulls from other machines.
+
+The main Dockerfile retains its original analyzer stage/import structure and
+imports the launcher plus its separate Node runtime folder. The backend's
+internal file-analysis worker is unchanged.
+
+See [file analyzer source and tool contract](../packages/file-analyzer/README.md)
+for supported formats and the [dedicated Dockerfile](../packages/file-analyzer/Dockerfile).

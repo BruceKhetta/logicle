@@ -195,6 +195,8 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/deploy-backend/node_modules ./node_modules
 COPY --from=file-analyzer /opt/logicle-file-analyzer/ /opt/logicle-file-analyzer/
 COPY --from=file-analyzer /mcp-file-analyzer /usr/local/bin/mcp-file-analyzer
+# The analyzer is a Node program; keep its runtime separate from app dependencies.
+COPY --from=file-analyzer /opt/logicle-file-analyzer /opt/logicle-file-analyzer
 
 # Switch to the non-root 'node' for security reasons
 USER node
