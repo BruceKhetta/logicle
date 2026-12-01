@@ -1,17 +1,22 @@
 import { forbidden, noBody, notFound, ok, operation, responseSpec, errorSpec } from '@/lib/routes'
-import { deleteConversation, getConversation, updateConversation } from '@/models/conversation'
-import { conversationSchema, updateableConversationSchema } from '@/types/dto/chat'
+import {
+  deleteConversation,
+  getConversation,
+  getConversationDetail,
+  updateConversation,
+} from '@/models/conversation'
+import { conversationDetailSchema, updateableConversationSchema } from '@/types/dto/chat'
 import { z } from 'zod'
 
 export const dynamic = 'force-dynamic'
 
 export const GET = operation({
   name: 'Get conversation',
-  description: 'Fetch a conversation with messages by id.',
+  description: 'Fetch an owned conversation and its assistant display information.',
   authentication: 'user',
-  responses: [responseSpec(200, conversationSchema), errorSpec(403), errorSpec(404)] as const,
+  responses: [responseSpec(200, conversationDetailSchema), errorSpec(403), errorSpec(404)] as const,
   implementation: async ({ params, session }) => {
-    const conversation = await getConversation(params.conversationId)
+    const conversation = await getConversationDetail(params.conversationId)
     if (conversation == null) {
       return notFound('There is not a conversation with this ID')
     }

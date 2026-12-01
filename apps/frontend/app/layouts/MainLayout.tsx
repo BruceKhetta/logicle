@@ -103,7 +103,9 @@ const StandardLayout: React.FC<Props> = ({ leftBar, children }) => {
   const pathname = usePathname()
   const layoutconfigContext = useLayoutConfig()
   const environment = useEnvironment()
-  const hideLeftBar = pathname === '/chat/assistants/select'
+  const profile = useUserProfile()
+  // When the last assistant is gone, the picker is also the user's entry point to chat history.
+  const hideLeftBar = pathname === '/chat/assistants/select' && !!profile?.assistants?.length
   return (
     <main className="flex h-[100dvh] w-screen flex-row overflow-hidden divide-x text-sm">
       <div className="flex flex-col justify-between align-center justify-center gap-3 p-2">

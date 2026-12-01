@@ -20,6 +20,12 @@ export const conversationSchema = z.object({
 
 export type Conversation = z.infer<typeof conversationSchema>
 
+export const conversationDetailSchema = conversationSchema.extend({
+  assistant: assistantIdentificationSchema.extend({ deleted: z.boolean() }).nullable(),
+}).meta({ id: 'ConversationDetail' })
+
+export type ConversationDetail = z.infer<typeof conversationDetailSchema>
+
 export const insertableConversationSchema = conversationSchema.omit({
   id: true,
   createdAt: true,

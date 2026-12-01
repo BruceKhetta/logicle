@@ -35,7 +35,7 @@ const AuthorizeMessage = ({
   const connected = toolAvailability === 'ok'
 
   useEffect(() => {
-    if (!mcpAuth) return
+    if (!mcpAuth || !sendMessage) return
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return
       const data = event.data as { type?: string; toolId?: string; returnUrl?: string }
@@ -51,7 +51,7 @@ const AuthorizeMessage = ({
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [assistantId, mcpAuth, mutate])
+  }, [assistantId, mcpAuth, mutate, sendMessage])
 
   const onAllowClick = (allow: boolean) => {
     sendMessage?.({
@@ -75,6 +75,7 @@ const AuthorizeMessage = ({
     }
   }
 
+  if (!sendMessage) return <p className="text-sm">{t('chat-tool-authorization-requested')}</p>
   if (mcpAuth) {
     return (
       <div className="flex flex-col gap-2">

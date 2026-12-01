@@ -8,9 +8,10 @@ import { useEnvironment } from '@/app/context/environmentProvider'
 import { AssistantDropdown } from './AssistantDropdown'
 import { mutateConversationList, saveConversation } from '@/services/conversation'
 import { useLayoutConfig } from '@/components/providers/layoutconfigContext'
+import { AssistantAvatar } from '@/components/app/Avatars'
 
 interface Props {
-  assistant: dto.UserAssistant
+  assistant: dto.UserAssistant | dto.AssistantIdentification
 }
 
 export const ChatHeader: FC<Props> = ({ assistant }) => {
@@ -55,7 +56,14 @@ export const ChatHeader: FC<Props> = ({ assistant }) => {
   }
   return (
     <div className="group flex h-14 flex-row items-center justify-center gap-2 px-3 sm:h-16 sm:gap-3">
-      <AssistantDropdown assistant={assistant} />
+      {'usability' in assistant ? (
+        <AssistantDropdown assistant={assistant} />
+      ) : (
+        <div className="flex min-w-0 items-center gap-2">
+          <AssistantAvatar assistant={assistant} />
+          <h3 className="truncate">{assistant.name}</h3>
+        </div>
+      )}
       {!isMobile && (
         <h3 className="min-w-0 flex-1 text-center">
           {!isRenaming && (

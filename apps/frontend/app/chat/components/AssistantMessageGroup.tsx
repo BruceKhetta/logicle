@@ -502,7 +502,7 @@ export const AssistantMessageGroup: FC<Props> = ({ assistant, group, isLast, sha
                   <IconRepeat size={20} className={`opacity-50 hover:opacity-100`} />
                 </Button>
               )}
-              {isLast && userPreferences.conversationEditing && fireEdit.current && (
+              {isLast && sendMessage && userPreferences.conversationEditing && fireEdit.current && (
                 <Button
                   variant="ghost"
                   size="icon"

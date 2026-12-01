@@ -95,6 +95,7 @@ const StartChat = () => {
     })
     if (result.error) {
       toast.error('Failed creating conversation')
+      return
     }
     const conversation = result.data
     // force a reload of the conversation list
@@ -150,10 +151,12 @@ const StartChat = () => {
 }
 
 const ExistingChat = ({ chatId }: { chatId: string }) => {
+  const context = useContext(ChatPageContext)
   const {
     state: { selectedConversation },
     loadConversation,
-  } = useContext(ChatPageContext)
+  } = context
+  const { t } = useTranslation()
 
   useEffect(() => {
     if (selectedConversation?.id !== chatId) {
@@ -167,18 +170,38 @@ const ExistingChat = ({ chatId }: { chatId: string }) => {
     document.title = `${selectedConversation?.name ?? env.appDisplayName}`
   }, [selectedConversation?.name])
 
-  const assistantId = selectedConversation?.assistantId
-  const { data: assistant } = useSWRJson<dto.UserAssistantWithSupportedMedia>(
+  const conversation = selectedConversation?.id === chatId ? selectedConversation : undefined
+  const savedAssistant = conversation?.assistant
+  const assistantId =
+    savedAssistant === null || savedAssistant?.deleted ? null : conversation?.assistantId
+  const { data, error } = useSWRJson<dto.UserAssistantWithSupportedMedia>(
     assistantId ? `/api/me/assistants/${assistantId}` : null
   )
 
-  if (selectedConversation?.id !== chatId || !assistant) {
-    return null
+  if (!conversation) return null
+  const activeAssistant = assistantId && !error ? data : undefined
+  const displayAssistant = activeAssistant ?? {
+    id: conversation.assistantId,
+    name: savedAssistant?.name || t('assistant'),
+    iconUri: savedAssistant?.iconUri ?? null,
   }
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <ChatHeader assistant={assistant} />
-      <Chat assistant={assistant} className="flex-1" supportedMedia={assistant.supportedMedia} />
-    </div>
+    <ChatPageContext.Provider
+      value={
+        activeAssistant
+          ? context
+          : { ...context, sendMessage: undefined, openImageEditor: undefined }
+      }
+    >
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <ChatHeader assistant={displayAssistant} />
+        <Chat
+          assistant={displayAssistant}
+          className="flex-1"
+          supportedMedia={activeAssistant?.supportedMedia ?? []}
+          showUnavailableNotice={!assistantId || !!error}
+        />
+      </div>
+    </ChatPageContext.Provider>
   )
 }

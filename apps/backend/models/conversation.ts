@@ -72,6 +72,48 @@ export const getConversation = async (
     .executeTakeFirst()
 }
 
+// History uses the saved conversation even when the assistant or its published version is gone.
+const conversationHistoryQuery = () =>
+  db
+    .selectFrom('Conversation')
+    .leftJoin('Assistant', 'Assistant.id', 'Conversation.assistantId')
+    .leftJoin('AssistantVersion', 'AssistantVersion.id', 'Assistant.publishedVersionId')
+    .selectAll('Conversation')
+    .select([
+      'AssistantVersion.name as assistantName',
+      'AssistantVersion.imageId as assistantImageId',
+    ])
+
+function withAssistantIdentity<
+  T extends dto.Conversation & { assistantName: string | null; assistantImageId: string | null },
+>({ assistantName, assistantImageId, ...conversation }: T) {
+  return {
+    ...conversation,
+    assistant: {
+      id: conversation.assistantId,
+      name: assistantName ?? '',
+      iconUri: assistantImageId ? `/api/images/${assistantImageId}` : null,
+    },
+  }
+}
+
+export const getConversationDetail = async (
+  id: string
+): Promise<dto.ConversationDetail | undefined> => {
+  const row = await conversationHistoryQuery()
+    .select('Assistant.deleted as assistantDeleted')
+    .where('Conversation.id', '=', id)
+    .executeTakeFirst()
+  if (!row) return undefined
+  const { assistantDeleted, ...history } = row
+  const { assistant, ...conversation } = withAssistantIdentity(history)
+  return {
+    ...conversation,
+    assistant:
+      row.assistantName === null ? null : { ...assistant, deleted: assistantDeleted === 1 },
+  }
+}
+
 export const getConversationWithBackendAssistant = async (
   conversationId: dto.Conversation['id']
 ) => {
@@ -199,6 +241,15 @@ export const getMostRecentConversation = async (ownerId: string) => {
     .executeTakeFirst()
 }
 
+const conversationsWithFolderQuery = () =>
+  conversationHistoryQuery()
+    .leftJoin(
+      'ConversationFolderMembership',
+      'ConversationFolderMembership.conversationId',
+      'Conversation.id'
+    )
+    .select('ConversationFolderMembership.folderId')
+
 export const getConversationsWithFolder = async ({
   ownerId,
   limit,
@@ -208,19 +259,7 @@ export const getConversationsWithFolder = async ({
   limit?: number
   folderId?: string
 }): Promise<dto.ConversationWithFolder[]> => {
-  let query = db
-    .selectFrom('Conversation')
-    .leftJoin('ConversationFolderMembership', (join) =>
-      join.onRef('ConversationFolderMembership.conversationId', '=', 'Conversation.id')
-    )
-    .leftJoin('Assistant', (join) => join.onRef('Conversation.assistantId', '=', 'Assistant.id'))
-    .leftJoin('AssistantVersion', (join) =>
-      join.onRef('Assistant.publishedVersionId', '=', 'AssistantVersion.id')
-    )
-    .select('AssistantVersion.name as assistantName')
-    .select('AssistantVersion.imageId as assistantImageId')
-    .selectAll('Conversation')
-    .select('ConversationFolderMembership.folderId' as 'folderId')
+  let query = conversationsWithFolderQuery()
   if (ownerId) {
     query = query.where('Conversation.ownerId', '=', ownerId)
   }
@@ -233,19 +272,7 @@ export const getConversationsWithFolder = async ({
     query = query.limit(limit)
   }
   const result = await query.execute()
-  const mapped = result.map((c) => {
-    const { assistantName, assistantImageId, ...rest } = c
-    return {
-      ...rest,
-      folderId: rest.folderId,
-      assistant: {
-        id: rest.assistantId,
-        iconUri: assistantImageId ? `/api/images/${assistantImageId}` : null,
-        name: assistantName,
-      },
-    }
-  })
-  return mapped as unknown as dto.ConversationWithFolder[]
+  return result.map(withAssistantIdentity)
 }
 
 export const getConversationsPage = async ({
@@ -257,19 +284,7 @@ export const getConversationsPage = async ({
   cursor?: string
   limit: number
 }): Promise<dto.ConversationPage> => {
-  let query = db
-    .selectFrom('Conversation')
-    .leftJoin('ConversationFolderMembership', (join) =>
-      join.onRef('ConversationFolderMembership.conversationId', '=', 'Conversation.id')
-    )
-    .leftJoin('Assistant', (join) => join.onRef('Conversation.assistantId', '=', 'Assistant.id'))
-    .leftJoin('AssistantVersion', (join) =>
-      join.onRef('Assistant.publishedVersionId', '=', 'AssistantVersion.id')
-    )
-    .select('AssistantVersion.name as assistantName')
-    .select('AssistantVersion.imageId as assistantImageId')
-    .selectAll('Conversation')
-    .select('ConversationFolderMembership.folderId' as 'folderId')
+  let query = conversationsWithFolderQuery()
     .select(conversationSortKey.as('conversationSortKey'))
     .where('Conversation.ownerId', '=', ownerId)
 
@@ -288,22 +303,9 @@ export const getConversationsPage = async ({
 
   const hasMore = result.length > limit
   const page = result.slice(0, limit)
-  const conversations = page.map((c) => {
-    const {
-      assistantName,
-      assistantImageId,
-      conversationSortKey: _conversationSortKey,
-      ...rest
-    } = c
-    return {
-      ...rest,
-      assistant: {
-        id: rest.assistantId,
-        iconUri: assistantImageId ? `/api/images/${assistantImageId}` : null,
-        name: assistantName,
-      },
-    }
-  }) as unknown as dto.ConversationWithFolder[]
+  const conversations = page.map(({ conversationSortKey: _sortKey, ...row }) =>
+    withAssistantIdentity(row)
+  )
 
   const lastConversation = page.at(-1)
   return {

@@ -12,8 +12,10 @@ import { ChatInputOrApiKey } from '@/app/chat/components/ChatInputOrApiKey'
 import toast from 'react-hot-toast'
 import { MessageGroup } from '@/app/chat/components/MessageGroup'
 import { useUrlSegment } from '@/hooks/useUrlSegment'
+import { useTranslation } from 'react-i18next'
 
 const SharePage = () => {
+  const { t } = useTranslation()
   const shareId = useUrlSegment(1)
   const { data: sharedConversation } = useSWRJson<dto.SharedConversation>(`/api/share/${shareId}`)
   const router = useRouter()
@@ -36,6 +38,10 @@ const SharePage = () => {
   }
   if (!sharedConversation) {
     return null
+  }
+  const assistant = {
+    ...sharedConversation.assistant,
+    name: sharedConversation.assistant.name || t('assistant'),
   }
   const handleSend = async ({
     content,
@@ -73,7 +79,7 @@ const SharePage = () => {
             {groupList.map((group, index) => (
               <MessageGroup
                 key={index}
-                assistant={sharedConversation.assistant}
+                assistant={assistant}
                 group={group}
                 isLast={index + 1 === groupList.length}
                 shareId={shareId}
@@ -81,33 +87,18 @@ const SharePage = () => {
             ))}
           </div>
         </ScrollArea>
-        {sharedConversation.assistantUsability ? (
-          <ChatInputOrApiKey
-            assistant={{
-              ...sharedConversation.assistant,
-              usability: sharedConversation.assistantUsability,
-            }}
-            chatInput={chatInput}
-            setChatInput={setChatInput}
-            textAreaRef={textareaRef}
-            supportedMedia={['*/*']}
-            autoFocus
-            onSend={handleSend}
-          />
-        ) : (
-          <ChatInputOrApiKey
-            assistant={{
-              ...sharedConversation.assistant,
-              usability: { state: 'usable' },
-            }}
-            chatInput={chatInput}
-            setChatInput={setChatInput}
-            textAreaRef={textareaRef}
-            supportedMedia={['*/*']}
-            autoFocus
-            onSend={handleSend}
-          />
-        )}
+        <ChatInputOrApiKey
+          assistant={{
+            ...assistant,
+            usability: sharedConversation.assistantUsability ?? { state: 'usable' },
+          }}
+          chatInput={chatInput}
+          setChatInput={setChatInput}
+          textAreaRef={textareaRef}
+          supportedMedia={['*/*']}
+          autoFocus
+          onSend={handleSend}
+        />
       </div>
     </ChatPageContext.Provider>
   )

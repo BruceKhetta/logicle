@@ -2,7 +2,8 @@ import { db } from '@/db/database'
 import { errorSpec, notFound, ok, operation, responseSpec } from '@/lib/routes'
 import { getConversationMessages } from '@/models/conversation'
 import { extractLinearConversation } from '@/lib/chat/conversationUtils'
-import { sharedConversationSchema } from '@/types/dto'
+import { sharedConversationSchema, type AssistantUsability } from '@/types/dto'
+import { canUserAccessAssistant } from '@/models/assistant'
 import { listUserSecretStatuses } from '@/models/userSecrets'
 import { isUserProvidedApiKey, USER_SECRET_TYPE } from '@/lib/userSecrets/constants'
 
@@ -20,16 +21,16 @@ export const GET = operation({
       .innerJoin('Conversation', (join) =>
         join.onRef('Conversation.id', '=', 'LastMessage.conversationId')
       )
-      .innerJoin('Assistant', (join) => join.onRef('Assistant.id', '=', 'Conversation.assistantId'))
-      .innerJoin('AssistantVersion', (join) =>
+      .leftJoin('Assistant', (join) => join.onRef('Assistant.id', '=', 'Conversation.assistantId'))
+      .leftJoin('AssistantVersion', (join) =>
         join.onRef('AssistantVersion.id', '=', 'Assistant.publishedVersionId')
       )
-      .innerJoin('Backend', (join) => join.onRef('Backend.id', '=', 'AssistantVersion.backendId'))
+      .leftJoin('Backend', (join) => join.onRef('Backend.id', '=', 'AssistantVersion.backendId'))
       .where('ConversationSharing.id', '=', params.shareId)
       .select([
         'AssistantVersion.imageId',
         'AssistantVersion.name as assistantName',
-        'AssistantVersion.backendId as backendId',
+        'Backend.id as backendId',
         'Backend.name as backendName',
         'Backend.configuration as backendConfiguration',
         'LastMessage.conversationId',
@@ -46,42 +47,37 @@ export const GET = operation({
       messages,
       messages.find((m) => m.id === conversation.lastMessageId)!
     )
-    let usability:
-      | { state: 'usable' }
-      | { state: 'need-api-key'; backendId: string; backendName: string }
-      | { state: 'not-usable'; constraint: string } = { state: 'usable' }
-    try {
-      const config = JSON.parse(conversation.backendConfiguration ?? '{}') as Record<
-        string,
-        unknown
-      >
-      const requiresUserKey = isUserProvidedApiKey(config.apiKey as string | undefined)
-      if (requiresUserKey) {
-        const secretStatuses = await listUserSecretStatuses(session.userId, USER_SECRET_TYPE)
-        const hasReadableKey = secretStatuses.some(
-          (status) => status.context === conversation.backendId && status.readable
-        )
-        if (!hasReadableKey) {
-          usability = {
-            state: 'need-api-key' as const,
-            backendId: conversation.backendId,
-            backendName: conversation.backendName ?? conversation.backendId,
+    let usability: AssistantUsability = { state: 'usable' }
+    if (
+      !conversation.backendId ||
+      !(await canUserAccessAssistant(session.userId, conversation.assistantId))
+    ) {
+      usability = { state: 'not-usable', constraint: 'chat-assistant-unavailable' }
+    } else {
+      try {
+        const config = JSON.parse(conversation.backendConfiguration ?? '{}')
+        if (isUserProvidedApiKey(config.apiKey)) {
+          const statuses = await listUserSecretStatuses(session.userId, USER_SECRET_TYPE)
+          if (!statuses.some((s) => s.context === conversation.backendId && s.readable)) {
+            usability = {
+              state: 'need-api-key',
+              backendId: conversation.backendId,
+              backendName: conversation.backendName ?? conversation.backendId,
+            }
           }
         }
+      } catch {
+        usability = { state: 'usable' }
       }
-    } catch {
-      usability = { state: 'usable' as const }
     }
     return ok({
       title: conversation.title,
       assistant: {
         id: conversation.assistantId,
         iconUri: conversation.imageId ? `/api/images/${conversation.imageId}` : null,
-        name: conversation.assistantName,
+        name: conversation.assistantName ?? '',
       },
-      assistantUsability: {
-        ...usability,
-      },
+      assistantUsability: usability,
       messages: linear,
     })
   },
