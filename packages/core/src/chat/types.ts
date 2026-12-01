@@ -5,6 +5,7 @@ import * as dto from '@/types/dto'
 export type MessageWithError = dto.Message & { error?: string }
 
 export type ConversationWithMessages = dto.Conversation & {
+  assistant?: dto.ConversationDetail['assistant']
   messages: MessageWithError[]
   targetLeaf?: string
 }

@@ -16,7 +16,7 @@ export const mutateConversationList = async () => {
 }
 
 export const getConversation = async (conversationId: string) => {
-  return await get<dto.Conversation>(`/api/conversations/${conversationId}`)
+  return await get<dto.ConversationDetail>(`/api/conversations/${conversationId}`)
 }
 
 export const getConversationMessages = async (conversationId: string) => {

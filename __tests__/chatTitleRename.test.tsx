@@ -85,7 +85,7 @@ function TestChat() {
   scopedMutate = useSWRConfig().mutate
   const [selectedConversation, setSelectedConversation] = useState<
     ConversationWithMessages | undefined
-  >({ ...conversation, messages: [] })
+  >({ ...conversation, assistant: { ...conversation.assistant, deleted: false }, messages: [] })
   const context = {
     state: { selectedConversation } as ChatPageState,
     urlChatId: conversationId,

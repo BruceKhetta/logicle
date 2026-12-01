@@ -2,7 +2,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 
 import ChatPageContext from '@/app/chat/components/context'
-import { ChatInputOrApiKey } from './ChatInputOrApiKey'
+import { ChatInputOrApiKey, UnavailableAssistantNotice } from './ChatInputOrApiKey'
 import { groupMessages } from '@/lib/chat/conversationUtils'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { IconArrowDown } from '@tabler/icons-react'
@@ -17,14 +17,17 @@ import { MessageLimitBanner } from './MessageLimitBanner'
 import { useEnvironment } from '@/app/context/environmentProvider'
 import { useLayoutConfig } from '@/components/providers/layoutconfigContext'
 
+type ChatAssistant = dto.AssistantIdentification & {
+  usability: dto.AssistantUsability
+  model: string
+  tokenLimit: number
+  systemPrompt?: string
+  files?: dto.AssistantFile[]
+}
+
 export interface ChatProps {
-  assistant: dto.AssistantIdentification & {
-    usability: dto.AssistantUsability
-    model: string
-    tokenLimit: number
-    systemPrompt?: string
-    files?: dto.AssistantFile[]
-  }
+  assistant: ChatAssistant | dto.AssistantIdentification
+  showUnavailableNotice?: boolean
   supportedMedia: string[]
   draftAssistantForEstimate?: dto.AssistantDraft
   initialServerContextTokens?: number
@@ -34,6 +37,7 @@ export interface ChatProps {
 
 export const Chat = ({
   assistant,
+  showUnavailableNotice,
   className,
   supportedMedia,
   draftAssistantForEstimate,
@@ -170,40 +174,46 @@ export const Chat = ({
             </div>
           )}
         </ScrollArea>
-        <ChatInputOrApiKey
-          assistant={assistant}
-          chatInput={chatInput}
-          setChatInput={setChatInput}
-          supportedMedia={supportedMedia}
-          modelId={assistant.model}
-          userMessageCount={userMessageCount}
-          draftAssistantForEstimate={draftAssistantForEstimate}
-          draftMessagesForEstimate={selectedConversation.messages}
-          initialServerContextTokens={initialServerContextTokens}
-          onServerContextTokensChange={onServerContextTokensChange}
-          conversationId={selectedConversation.id}
-          targetMessageId={selectedConversation.targetLeaf ?? undefined}
-          tokenLimit={assistant.tokenLimit}
-          autoFocus
-          onSend={({ content, attachments }) => {
-            setAutoScrollEnabled(true)
-            messagesEndRef.current?.scrollIntoView()
-            sendMessage?.({
-              msg: { role: 'user', content, attachments },
-            })
-          }}
-        />
-        {(hardMessageLimitReached || softMessageLimitReached) && (
-          <MessageLimitBanner
-            variant={hardMessageLimitReached ? 'block' : 'warning'}
-            count={
-              hardMessageLimitReached
-                ? environment.hardMessageLimit ?? userMessageCount
-                : environment.softMessageLimit ?? userMessageCount
-            }
-          />
+        {'usability' in assistant ? (
+          <>
+            <ChatInputOrApiKey
+              assistant={assistant}
+              chatInput={chatInput}
+              setChatInput={setChatInput}
+              supportedMedia={supportedMedia}
+              modelId={assistant.model}
+              userMessageCount={userMessageCount}
+              draftAssistantForEstimate={draftAssistantForEstimate}
+              draftMessagesForEstimate={selectedConversation.messages}
+              initialServerContextTokens={initialServerContextTokens}
+              onServerContextTokensChange={onServerContextTokensChange}
+              conversationId={selectedConversation.id}
+              targetMessageId={selectedConversation.targetLeaf ?? undefined}
+              tokenLimit={assistant.tokenLimit}
+              autoFocus
+              onSend={({ content, attachments }) => {
+                setAutoScrollEnabled(true)
+                messagesEndRef.current?.scrollIntoView()
+                sendMessage?.({
+                  msg: { role: 'user', content, attachments },
+                })
+              }}
+            />
+            {(hardMessageLimitReached || softMessageLimitReached) && (
+              <MessageLimitBanner
+                variant={hardMessageLimitReached ? 'block' : 'warning'}
+                count={
+                  hardMessageLimitReached
+                    ? environment.hardMessageLimit ?? userMessageCount
+                    : environment.softMessageLimit ?? userMessageCount
+                }
+              />
+            )}
+            {tokenRateLimit?.enabled && tokenRateLimit.exceeded && <TokenRateLimitBanner />}
+          </>
+        ) : (
+          showUnavailableNotice && <UnavailableAssistantNotice />
         )}
-        {tokenRateLimit?.enabled && tokenRateLimit.exceeded && <TokenRateLimitBanner />}
       </div>
       {sideBarContent && (
         <ConversationSidebar

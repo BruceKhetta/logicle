@@ -6,9 +6,15 @@ import { SESSION_COOKIE_NAME } from '@/lib/auth/session'
 import { createSession } from '@/models/session'
 import { createUser } from '@/models/user'
 import { createAssistant } from '@/models/assistant'
-import { getConversationsPage } from '@/models/conversation'
+import { createConversation, getConversationsPage } from '@/models/conversation'
+import { saveMessage } from '@/models/message'
 import * as dto from '@/types/dto'
 import * as conversationsRoute from '@/api/conversations/route'
+import * as assistantRoute from '@/api/assistants/[assistantId]/route'
+import * as conversationRoute from '@/api/conversations/[conversationId]/route'
+import * as messagesRoute from '@/api/conversations/[conversationId]/messages/route'
+import * as shareRoute from '@/api/share/[shareId]/route'
+import * as chatRunsRoute from '@/api/chat/runs/route'
 
 function getDialectName(client: Kysely<any>) {
   if (client.getExecutor().adapter instanceof SqliteAdapter) return 'sqlite'
@@ -41,6 +47,7 @@ async function migrateTestDb() {
 }
 
 async function resetTables() {
+  await db.deleteFrom('ConversationSharing').execute()
   await db.deleteFrom('Conversation').execute()
   await db.deleteFrom('AssistantVersion').execute()
   await db.deleteFrom('AssistantSharing').execute()
@@ -85,6 +92,7 @@ const makeDraft = (backendId: string): dto.InsertableAssistantDraft => ({
 let requesterCookie: string
 let requesterId: string
 let privateAssistantId: string
+let otherOwnerId: string
 let ownAssistantId: string
 
 beforeAll(async () => {
@@ -102,6 +110,7 @@ beforeEach(async () => {
   })
   const privateAssistant = await createAssistant(makeDraft('b1'), otherOwner.id)
   privateAssistantId = privateAssistant.assistantId
+  otherOwnerId = otherOwner.id
 
   const requester = await createUser({
     name: 'Requester',
@@ -159,6 +168,129 @@ describe('POST /api/conversations', () => {
 })
 
 describe('GET /api/conversations', () => {
+  test('keeps the saved chat and its messages accessible to their owner after assistant deletion', async () => {
+    const assistantId = privateAssistantId
+    await db
+      .insertInto('AssistantSharing')
+      .values({ id: 'shared', assistantId, workspaceId: null, provisioned: 0 })
+      .execute()
+    const ownerSession = await createSession(
+      otherOwnerId,
+      new Date(Date.now() + 60_000),
+      'password',
+      null
+    )
+    const assistantOwnerHeaders = { cookie: `${SESSION_COOKIE_NAME}=${ownerSession.id}` }
+    const headers = { cookie: requesterCookie, 'content-type': 'application/json' }
+    const conversationsUrl = 'http://localhost/api/conversations'
+    const create = () =>
+      conversationsRoute.POST(
+        new Request(conversationsUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ assistantId, name: 'Saved chat' }),
+        }),
+        { params: Promise.resolve({}) }
+      )
+    const created = await create()
+    expect(created.status).toBe(201)
+    const { id: conversationId } = await created.json()
+    const messages: dto.Message[] = [
+      {
+        id: 'question',
+        role: 'user',
+        content: 'My question',
+        attachments: [],
+        parent: null,
+        conversationId,
+        sentAt: '2026-01-01T00:00:00.000Z',
+      },
+      {
+        id: 'answer',
+        role: 'assistant',
+        parts: [{ type: 'text', text: 'Saved reply' }],
+        parent: 'question',
+        conversationId,
+        sentAt: '2026-01-01T00:00:01.000Z',
+      },
+    ]
+    for (const message of messages) await saveMessage(message)
+    await db
+      .insertInto('ConversationSharing')
+      .values({ id: 'saved-share', lastMessageId: 'answer' })
+      .execute()
+
+    const deleted = await assistantRoute.DELETE(
+      new Request(`http://localhost/api/assistants/${assistantId}`, {
+        method: 'DELETE',
+        headers: assistantOwnerHeaders,
+      }),
+      { params: Promise.resolve({ assistantId }) }
+    )
+    expect(deleted.status).toBe(204)
+
+    const page = await conversationsRoute.GET(new Request(conversationsUrl, { headers }), {
+      params: Promise.resolve({}),
+    })
+    await expect(page.json()).resolves.toMatchObject({
+      conversations: [{ id: conversationId, name: 'Saved chat' }],
+    })
+    const url = `${conversationsUrl}/${conversationId}`
+    const params = { params: Promise.resolve({ conversationId }) }
+    const detail = await conversationRoute.GET(new Request(url, { headers }), params)
+    expect(detail.status).toBe(200)
+    await expect(detail.json()).resolves.toMatchObject({
+      assistant: { id: assistantId, name: 'assistant', deleted: true },
+    })
+    const history = await messagesRoute.GET(new Request(`${url}/messages`, { headers }), params)
+    await expect(history.json()).resolves.toEqual(expect.arrayContaining(messages))
+    const otherReader = new Request(url, { headers: assistantOwnerHeaders })
+    expect((await conversationRoute.GET(otherReader, params)).status).toBe(403)
+    expect((await messagesRoute.GET(otherReader, params)).status).toBe(403)
+    expect((await create()).status).toBe(403)
+    const run = await chatRunsRoute.POST(
+      new Request('http://localhost/api/chat/runs', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ ...messages[0], id: 'new-turn', parent: 'answer' }),
+      }),
+      { params: Promise.resolve({}) }
+    )
+    expect(run.status).toBe(403)
+    const shared = await shareRoute.GET(
+      new Request('http://localhost/api/share/saved-share', { headers: assistantOwnerHeaders }),
+      { params: Promise.resolve({ shareId: 'saved-share' }) }
+    )
+    await expect(shared.json()).resolves.toMatchObject({
+      assistantUsability: { state: 'not-usable' },
+      messages,
+    })
+  })
+
+  test('lists and opens old conversations even when the published assistant version is missing', async () => {
+    const chat = await createConversation(requesterId, {
+      assistantId: ownAssistantId,
+      name: 'Old chat',
+    })
+    await db
+      .updateTable('Assistant')
+      .set({ deleted: 1, publishedVersionId: null })
+      .where('id', '=', ownAssistantId)
+      .execute()
+    const headers = { cookie: requesterCookie }
+    const url = 'http://localhost/api/conversations'
+    const page = await conversationsRoute.GET(new Request(url, { headers }), {
+      params: Promise.resolve({}),
+    })
+    await expect(page.json()).resolves.toMatchObject({
+      conversations: [{ id: chat.id, assistant: { id: ownAssistantId, name: '', iconUri: null } }],
+    })
+    const detail = await conversationRoute.GET(new Request(`${url}/${chat.id}`, { headers }), {
+      params: Promise.resolve({ conversationId: chat.id }),
+    })
+    await expect(detail.json()).resolves.toMatchObject({ id: chat.id, assistant: null })
+  })
+
   test('returns a cursor for the next conversation page', async () => {
     const now = Date.now()
     await db

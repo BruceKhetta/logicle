@@ -1329,14 +1329,14 @@ paths:
   /api/conversations/{conversationId}:
     get:
       summary: Get conversation
-      description: Fetch a conversation with messages by id.
+      description: Fetch an owned conversation and its assistant display information.
       responses:
         "200":
           description: Response
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Conversation"
+                $ref: "#/components/schemas/ConversationDetail"
         "403":
           $ref: "#/components/responses/Error"
         "404":
@@ -4963,7 +4963,7 @@ components:
         - markdown
       additionalProperties: false
       id: ConversationDocxExportRequest
-    Conversation:
+    ConversationDetail:
       type: object
       properties:
         assistantId:
@@ -4984,6 +4984,27 @@ components:
               format: date-time
               pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
             - type: "null"
+        assistant:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+                iconUri:
+                  anyOf:
+                    - type: string
+                    - type: "null"
+                deleted:
+                  type: boolean
+              required:
+                - id
+                - name
+                - iconUri
+                - deleted
+              additionalProperties: false
+            - type: "null"
       required:
         - assistantId
         - id
@@ -4991,8 +5012,9 @@ components:
         - ownerId
         - createdAt
         - lastMsgSentAt
+        - assistant
       additionalProperties: false
-      id: Conversation
+      id: ConversationDetail
     UpdateableConversation:
       type: object
       properties:

@@ -1,9 +1,19 @@
 'use client'
 
 import type { MutableRefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChatApiKeyPanel } from './ChatApiKeyPanel'
 import { ChatInput } from './ChatInput'
 import * as dto from '@/types/dto'
+
+export const UnavailableAssistantNotice = () => {
+  const { t } = useTranslation()
+  return (
+    <p role="status" className="px-4 py-3 text-center text-sm text-muted-foreground">
+      {t('chat-assistant-unavailable')}
+    </p>
+  )
+}
 
 interface Props {
   assistant: dto.AssistantIdentification & {
@@ -50,6 +60,7 @@ export const ChatInputOrApiKey = ({
   onSend,
   textAreaRef,
 }: Props) => {
+  if (assistant.usability.state === 'not-usable') return <UnavailableAssistantNotice />
   if (assistant.usability.state === 'need-api-key') {
     return (
       <ChatApiKeyPanel
