@@ -470,11 +470,15 @@ export class ChatAssistant {
       return {
         openai: {
           store: false,
-          ...(this.llmModel.model.startsWith('gpt-6') ? { forceReasoning: true } : {}),
           user: options.user,
           ...(env.chat.disableParallelToolCalls ? { parallelToolCalls: false } : {}),
           ...(modelSupportsReasoning(this.llmModel)
             ? {
+                // The SDK's model detection does not recognize LiteLLM's openai/ prefix.
+                forceReasoning:
+                  this.providerConfig.providerType === 'logiclecloud' ||
+                  this.llmModel.model.startsWith('gpt-6') ||
+                  undefined,
                 reasoningSummary: 'auto',
                 reasoningEffort:
                   assistantParams.reasoning_effort ?? this.llmModel.defaultReasoning ?? null,

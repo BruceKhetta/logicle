@@ -539,6 +539,7 @@ export const gpt62SolModel: LlmModel = {
 
 export const gpt61TerraModel: LlmModel = {
   ...gpt61SolModel,
+  capabilities: { ...gpt61SolModel.capabilities, promptCaching: false },
   id: 'gpt-6.1-terra',
   model: 'gpt-6.1-terra',
   name: 'GPT-6.1 Terra',
