@@ -2,6 +2,7 @@ import React, { useMemo, forwardRef } from 'react'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import CodeMirror, { EditorView, Extension, lineNumbers } from '@uiw/react-codemirror'
 import { languages } from '@codemirror/language-data'
+import { useTheme } from '@/components/providers/themeContext'
 
 type Props = {
   className?: string
@@ -23,7 +24,7 @@ function useWrappingTheme(): Extension[] {
         '&': {
           height: '100%',
           borderRadius: '0.5rem',
-          border: '1px solid var(--cm-border, rgba(0,0,0,0.12))',
+          border: '1px solid hsl(var(--border))',
           fontSize: '0.875rem',
           outline: 'none',
           display: 'flex',
@@ -62,6 +63,7 @@ const AdvancedInstructionsEditor = forwardRef<HTMLDivElement, Props>(function In
   ref
 ) {
   const wrapping = useWrappingTheme()
+  const { theme } = useTheme()
 
   return (
     <CodeMirror
@@ -69,6 +71,7 @@ const AdvancedInstructionsEditor = forwardRef<HTMLDivElement, Props>(function In
       className={className}
       style={{ ...style }}
       height="100%"
+      theme={theme}
       value={value ?? defaultValue ?? ''}
       onChange={onChange}
       editable={!disabled}

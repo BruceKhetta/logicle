@@ -52,14 +52,14 @@ const TokenRow = ({
   const pct = grandTotal > 0 ? (tokens / grandTotal) * 100 : 0
   return (
     <div className="flex items-center gap-2">
-      <span className="min-w-0 flex-1 truncate text-zinc-300">{label}</span>
-      <div className="w-14 shrink-0 overflow-hidden rounded-full bg-zinc-700">
+      <span className="min-w-0 flex-1 truncate text-popover-foreground">{label}</span>
+      <div className="w-14 shrink-0 overflow-hidden rounded-full bg-muted">
         <div
-          className="h-1 rounded-full bg-zinc-400 transition-[width] duration-300"
+          className="h-1 rounded-full bg-muted-foreground transition-[width] duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="w-14 shrink-0 text-right tabular-nums text-zinc-400">
+      <span className="w-14 shrink-0 text-right tabular-nums text-muted-foreground">
         {tokens.toLocaleString()}
       </span>
     </div>
@@ -67,7 +67,7 @@ const TokenRow = ({
 }
 
 const SectionHeader = ({ label }: { label: string }) => (
-  <div className="pb-0.5 pt-2 text-[10px] uppercase tracking-wide text-zinc-500">{label}</div>
+  <div className="pb-0.5 pt-2 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
 )
 
 export const ContextLengthIndicator = ({
@@ -126,7 +126,7 @@ export const ContextLengthIndicator = ({
                   cy={size / 2}
                   r={radius}
                   fill="none"
-                  stroke="rgb(63 63 70)"
+                  stroke="hsl(var(--border))"
                   strokeWidth={strokeWidth}
                   className="opacity-100"
                 />
@@ -135,7 +135,7 @@ export const ContextLengthIndicator = ({
                   cy={size / 2}
                   r={radius}
                   fill="none"
-                  stroke="rgb(161 161 170)"
+                  stroke="hsl(var(--muted-foreground))"
                   strokeWidth={strokeWidth}
                   strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -143,7 +143,7 @@ export const ContextLengthIndicator = ({
                   className="transition-[stroke-dashoffset] duration-300"
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[7px] font-semibold leading-none text-zinc-900">
+              <span className="absolute inset-0 flex items-center justify-center text-[7px] font-semibold leading-none text-foreground">
                 {percentage}%
               </span>
             </span>
@@ -163,7 +163,7 @@ export const ContextLengthIndicator = ({
             <div key={detail}>{detail}</div>
           ))}
           {hasDetail && (
-            <div className="border-t border-zinc-700">
+            <div className="border-t border-border">
               {preambleParts.length > 0 && (
                 <>
                   <SectionHeader label="Preamble" />

@@ -159,7 +159,7 @@ const Login: FC<Props> = ({ connections, enableSignup }) => {
         )}
       </div>
       {enableSignup && (
-        <p className="text-center text-sm text-gray-600 pt-2">
+        <p className="text-center text-sm text-muted-foreground pt-2">
           {t('dont-have-an-account')}&nbsp;
           <Link href="/auth/join">{t('create-a-new-account')}</Link>
         </p>

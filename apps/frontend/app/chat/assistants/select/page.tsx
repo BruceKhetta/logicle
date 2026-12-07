@@ -123,7 +123,7 @@ const SelectAssistantPage = () => {
                     {tags.map((tag) => (
                       <li
                         key={tag?.key ?? ''}
-                        className={`flex shrink-0 items-center gap-2 rounded px-1 py-1 hover:bg-gray-100 ${
+                        className={`flex shrink-0 items-center gap-2 rounded px-1 py-1 hover:bg-accent ${
                           tagsFilter === tag?.key ? 'bg-secondary-hover' : ''
                         }`}
                       >

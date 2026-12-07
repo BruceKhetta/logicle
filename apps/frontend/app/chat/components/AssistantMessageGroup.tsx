@@ -455,7 +455,7 @@ export const AssistantMessageGroup: FC<Props> = ({ assistant, group, isLast, sha
               ></SiblingSwitcher>
               {group.siblings.length > 1 && <div>{`1/${group.siblings.length}`}</div>}
               {markdownCopied ? (
-                <IconCheck size={20} className="text-green-500" />
+                <IconCheck size={20} className="text-green-600 dark:text-green-400" />
               ) : (
                 <Button
                   variant="ghost"
@@ -471,7 +471,7 @@ export const AssistantMessageGroup: FC<Props> = ({ assistant, group, isLast, sha
                 </Button>
               )}
               {textCopied ? (
-                <IconCheck size={20} className="text-green-500" />
+                <IconCheck size={20} className="text-green-600 dark:text-green-400" />
               ) : (
                 <Button
                   variant="ghost"

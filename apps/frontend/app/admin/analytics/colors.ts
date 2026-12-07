@@ -11,7 +11,8 @@ export const TABLEAU_10 = [
   '#17becf',
 ]
 
-export const OTHER_COLOR = '#000000'
+// Neutral gray: stays visible on both light and dark backgrounds.
+export const OTHER_COLOR = '#888888'
 export const OTHER_KEY = '__OTHER__'
 export const MAX_SERIES = 10
 

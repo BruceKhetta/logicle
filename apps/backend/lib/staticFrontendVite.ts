@@ -29,7 +29,14 @@ import {
 //     client-side against the already-loaded app, no per-navigation fetch
 //     to the server at all.
 const PUBLIC_PATH_PREFIXES = ['/assets/']
-const PUBLIC_EXACT_PATHS = new Set(['/favicon.ico', '/openapi.yaml', '/robots.txt'])
+const PUBLIC_EXACT_PATHS = new Set([
+  '/favicon.ico',
+  '/openapi.yaml',
+  '/robots.txt',
+  // Render-blocking theme bootstrap referenced from index.html's <head>; must
+  // load on public pages (login) too, before any session exists.
+  '/theme-init.js',
+])
 
 const isPubliclyServable = (pathname: string) =>
   PUBLIC_EXACT_PATHS.has(pathname) || PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))

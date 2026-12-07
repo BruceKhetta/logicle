@@ -2,7 +2,6 @@
 import { useContext, useRef, useState } from 'react'
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog'
 import React from 'react'
-import { useTheme } from './themeContext'
 import { IconTrash } from '@tabler/icons-react'
 
 interface ModalContextParams {
@@ -23,7 +22,6 @@ type ContextProviderProps = {
 const ConfirmationContext = React.createContext<ContextType>({} as ContextType)
 
 const ConfirmationContextProvider: React.FC<ContextProviderProps> = (props) => {
-  const theme = useTheme()
   const [content, setContent] = useState<ModalContextParams | undefined>()
   const resolver = useRef<((arg: boolean) => void) | undefined>(undefined)
 
@@ -52,18 +50,16 @@ const ConfirmationContextProvider: React.FC<ContextProviderProps> = (props) => {
     <ConfirmationContext.Provider value={modalContext}>
       {props.children}
       {content && (
-        <div className={theme.theme}>
-          <ConfirmationDialog
-            title={content.title}
-            onCancel={handleCancel}
-            onConfirm={handleOk}
-            confirmText={content.confirmMsg ?? 'Confirm'}
-            destructive={content.destructive ?? true}
-            icon={<IconTrash stroke="1" className="text-destructive"></IconTrash>}
-          >
-            <div className="text-center text-muted-foreground">{content.message}</div>
-          </ConfirmationDialog>
-        </div>
+        <ConfirmationDialog
+          title={content.title}
+          onCancel={handleCancel}
+          onConfirm={handleOk}
+          confirmText={content.confirmMsg ?? 'Confirm'}
+          destructive={content.destructive ?? true}
+          icon={<IconTrash stroke="1" className="text-destructive"></IconTrash>}
+        >
+          <div className="text-center text-muted-foreground">{content.message}</div>
+        </ConfirmationDialog>
       )}
     </ConfirmationContext.Provider>
   )

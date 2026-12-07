@@ -135,7 +135,7 @@ export function SplitButton({
                 )}
               >
                 <button type="button">
-                  {Icon ? <Icon color="black" size={20} aria-hidden /> : null}
+                  {Icon ? <Icon size={20} aria-hidden /> : null}
                   <span>{label}</span>
                   {shortcut ? (
                     <span className="ml-auto text-xs tracking-wider opacity-60">{shortcut}</span>

@@ -279,12 +279,12 @@ const AssistantHistory = () => {
                         ) : null}
                         <span className="mt-3 flex items-center gap-2 text-sm">
                           {assistantVersion.current ? (
-                            <span className="rounded-full bg-orange-100 px-2 py-0.5 text-orange-800">
+                            <span className="rounded-full bg-orange-100 px-2 py-0.5 text-orange-800 dark:bg-orange-950 dark:text-orange-300">
                               {t('current-draft')}
                             </span>
                           ) : null}
                           {assistantVersion.published ? (
-                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-teal-800">
+                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
                               {t('published')}
                             </span>
                           ) : null}

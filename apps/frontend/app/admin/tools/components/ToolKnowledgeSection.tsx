@@ -182,7 +182,7 @@ export const ToolKnowledgeSection = ({ form, toolId }: ToolKnowledgeSectionProps
 
   return (
     <div
-      className={`flex flex-col gap-2 p-4 rounded-md border transition-colors ${isDragActive ? 'bg-blue-50 border-blue-400' : 'border-input'}`}
+      className={`flex flex-col gap-2 p-4 rounded-md border transition-colors ${isDragActive ? 'bg-blue-50 border-blue-400 dark:bg-blue-950/40 dark:border-blue-500' : 'border-input'}`}
       onDrop={handleDrop}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -211,7 +211,7 @@ export const ToolKnowledgeSection = ({ form, toolId }: ToolKnowledgeSectionProps
           ))}
         </div>
       )}
-      <div className={`flex items-center justify-center gap-2 py-4 text-sm text-gray-400 ${allUploads.length === 0 ? 'py-8' : 'py-2'}`}>
+      <div className={`flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground ${allUploads.length === 0 ? 'py-8' : 'py-2'}`}>
         <IconUpload size={16} />
         <span>
           <Trans

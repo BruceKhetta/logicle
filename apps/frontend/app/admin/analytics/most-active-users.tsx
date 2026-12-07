@@ -13,7 +13,7 @@ export function MostActiveUsers({ className, items, colorMap }: Params) {
     <ScrollArea className={`${className ?? ''} scroll-workaround`}>
       <div className="space-y-8 pr-4">
         {sorted.map((item) => {
-          const color = colorMap.get(item.userId) ?? '#000000'
+          const color = colorMap.get(item.userId) ?? '#888888'
           return (
             <div className="flex items-center" key={item.userId}>
               <div

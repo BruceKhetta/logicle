@@ -15,7 +15,7 @@ export function TokenRateLimitBanner({ className }: TokenRateLimitBannerProps) {
   return (
     <output
       className={cn(
-        'block border-t border-amber-300/60 bg-amber-50 px-4 py-1.5 text-amber-800',
+        'block border-t border-amber-300/60 bg-amber-50 px-4 py-1.5 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200',
         className
       )}
     >
