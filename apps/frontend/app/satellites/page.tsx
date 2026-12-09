@@ -85,16 +85,16 @@ const MySatellitesPage = () => {
       <div className="mt-4">
       {visibleSatellites.length === 0 ? (
         <div className="text-center py-12">
-          <IconSatellite size={48} className="mx-auto text-gray-300 mb-4" />
+          <IconSatellite size={48} className="mx-auto text-muted-foreground/60 mb-4" />
           {(satellites ?? []).length === 0 ? (
             <>
-              <p className="text-gray-500">{t('no-satellites')}</p>
+              <p className="text-muted-foreground">{t('no-satellites')}</p>
               <Button onClick={() => setCreatingSatellite(true)} className="mt-4">
                 {t('create-satellite')}
               </Button>
             </>
           ) : (
-            <p className="text-gray-500">{t('no-results')}</p>
+            <p className="text-muted-foreground">{t('no-results')}</p>
           )}
         </div>
       ) : (
@@ -113,14 +113,14 @@ const MySatellitesPage = () => {
                   ) : (
                     <span className="font-medium">{satellite.name}</span>
                   )}
-                  <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+                  <span className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
                     {t(satellite.kind)}
                   </span>
                   <span
                     className={`text-xs px-2 py-1 rounded-full ${
                       satellite.connected
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-gray-100 text-gray-600'
+                        ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
+                        : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {satellite.connected ? `● ${t('connected')}` : `○ ${t('disconnected')}`}
@@ -148,7 +148,7 @@ const MySatellitesPage = () => {
                 )}
               </div>
               {satellite.createdAt && (
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-muted-foreground mt-1">
                   {t('created')}: {new Date(satellite.createdAt).toLocaleDateString()}
                 </div>
               )}

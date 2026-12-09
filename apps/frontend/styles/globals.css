@@ -43,33 +43,55 @@
     --alert: #e84136;
     --alert_color: #e84136;
 
+    --inline-code-foreground: 220 9% 34%;
+    --inline-code-background: 220 14% 96%;
+
     --thread-content-max-width: 52rem;
   }
 
+  /* Dark palette. Applied by toggling `dark` on <html> (see
+     components/providers/themeContext.tsx and public/theme-init.js). Every
+     token defined in :root must have a dark counterpart here, using the same
+     format (HSL triplet vs. full color) as its light value. */
   .dark {
-    --background: 235, 11%, 23%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 72.2% 50.6%;
-    --primary-foreground: 0 85.7% 97.3%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 225 12% 11%;
+    --foreground: 220 14% 92%;
+
+    --card: 225 12% 13%;
+    --card-foreground: 220 14% 92%;
+
+    --popover: 225 12% 14%;
+    --popover-foreground: 220 14% 92%;
+
+    --primary: #4f6bff;
+    --primary-foreground: #f8faff;
+    --primary-hover: #6079ff;
+
+    --secondary: #252a36;
+    --secondary-foreground: #e4e8f1;
+    --secondary-hover: #2e3442;
+
+    --muted: 225 10% 18%;
+    --muted-foreground: 220 9% 66%;
+
+    --accent: 225 10% 21%;
+    --accent-foreground: 220 14% 96%;
+
+    --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 30.6%;
-    --input: 0 0% 30.6%;
+
+    --border: 225 9% 25%;
+    --input: 225 9% 28%;
     --ring: 0 72.2% 50.6%;
-    --dialog-background: 0 0% 10%;
-    --sidebar: 0 0% 13%;
-    --user-message: 235 11% 23%;
-    --assistant-message: 233 11% 30%;
+    --dialog-background: 225 12% 14%;
+    --sidebar: 225 13% 8%;
+
+    --accent_color: #2b3b6b;
+    --alert: #f26b61;
+    --alert_color: #f26b61;
+
+    --inline-code-foreground: 220 14% 85%;
+    --inline-code-background: 225 10% 20%;
   }
 }
 
@@ -85,6 +107,15 @@
   }
   body {
     @apply bg-background text-foreground min-h-screen;
+  }
+  /* @tailwindcss/forms hard-codes a white background on form controls.
+     :where() keeps specificity equal to the plugin's selectors, so this wins
+     over the plugin (same layer, later) but still loses to bg-* utilities. */
+  :where(.dark) :is([type='text'], input:where(:not([type])), [type='email'], [type='url'],
+      [type='password'], [type='number'], [type='date'], [type='datetime-local'],
+      [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'],
+      [type='checkbox'], [type='radio'], [multiple], textarea, select) {
+    background-color: hsl(var(--background));
   }
   .dropdown-content-full {
     width: var(--radix-dropdown-menu-trigger-width);
@@ -211,4 +242,52 @@ h5 {
     8px -8px,
     -8px 0px;
   background-color: #fff;
+}
+
+/* react-date-range (admin analytics) ships light-only styles. */
+.dark .rdrCalendarWrapper,
+.dark .rdrDefinedRangesWrapper,
+.dark .rdrStaticRange,
+.dark .rdrDateDisplayItem,
+.dark .rdrDateDisplayItem input,
+.dark .rdrInputRangeInput,
+.dark .rdrMonthAndYearPickers select {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  border-color: hsl(var(--border));
+}
+.dark .rdrDateDisplayWrapper {
+  background-color: hsl(var(--muted));
+}
+.dark .rdrStaticRange:hover .rdrStaticRangeLabel,
+.dark .rdrStaticRange:focus .rdrStaticRangeLabel,
+.dark .rdrMonthAndYearPickers select:hover {
+  background-color: hsl(var(--accent));
+}
+.dark .rdrNextPrevButton {
+  background-color: hsl(var(--muted));
+}
+.dark .rdrPprevButton i {
+  border-right-color: hsl(var(--foreground));
+}
+.dark .rdrNextButton i {
+  border-left-color: hsl(var(--foreground));
+}
+.dark .rdrDayNumber span,
+.dark .rdrWeekDay {
+  color: hsl(var(--foreground));
+}
+.dark .rdrDayPassive .rdrDayNumber span,
+.dark .rdrDayDisabled .rdrDayNumber span {
+  color: hsl(var(--muted-foreground));
+}
+.dark .rdrDayDisabled {
+  background-color: hsl(var(--muted));
+}
+
+/* recharts tooltips (admin analytics) default to a white box. */
+.dark .recharts-default-tooltip {
+  background-color: hsl(var(--popover)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--popover-foreground));
 }

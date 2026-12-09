@@ -132,7 +132,7 @@ export function Overview({ query, onRangeSelect }: OverviewProps) {
           <ReferenceArea
             x1={shade.x1}
             x2={shade.x2}
-            fill="hsl(var(--primary))"
+            fill="var(--primary)"
             fillOpacity={0.18}
           />
         ) : null}

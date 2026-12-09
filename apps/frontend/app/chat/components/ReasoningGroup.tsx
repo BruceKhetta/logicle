@@ -68,8 +68,8 @@ export const ReasoningGroup: FC<{
             .map((part, index) => (
               <div key={index} className="flex gap-2">
                 <div className="flex flex-col items-center gap-2">
-                  <span className="mt-2 w-2 h-2 rounded-full bg-gray-500 shrink-0" />
-                  <div className="mt-2 h-full w-[1px] bg-black" />
+                  <span className="mt-2 w-2 h-2 rounded-full bg-muted-foreground shrink-0" />
+                  <div className="mt-2 h-full w-[1px] bg-foreground" />
                 </div>
                 <div className="flex-1">
                   <ReasoningGroupPart

@@ -169,7 +169,7 @@ export function StackedOverview({
             <ReferenceArea
               x1={shade.x1 as string}
               x2={shade.x2 as string}
-              fill="hsl(var(--primary))"
+              fill="var(--primary)"
               fillOpacity={0.18}
             />
           ) : null}

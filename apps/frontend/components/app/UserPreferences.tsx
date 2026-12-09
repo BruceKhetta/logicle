@@ -17,6 +17,7 @@ import * as dto from '@/types/dto'
 import { useTranslation } from 'react-i18next'
 import { ReactNode, useEffect } from 'react'
 import { Switch } from '../ui/switch'
+import { ThemePreference, themePreferences, useTheme } from '../providers/themeContext'
 
 interface FormRowProps {
   label: ReactNode
@@ -31,6 +32,38 @@ export function FormRow({ label, children }: FormRowProps) {
         {children}
       </div>
     </FormItem>
+  )
+}
+
+// The theme is a per-device preference kept in localStorage (not in the
+// server-side user preferences): it must apply before the profile loads, on
+// public pages such as login, and "System" is inherently device-specific.
+const ThemeSelector = () => {
+  const { t } = useTranslation()
+  const { preference, setPreference } = useTheme()
+  const labels: Record<ThemePreference, string> = {
+    light: t('theme-light'),
+    dark: t('theme-dark'),
+    system: t('theme-system'),
+  }
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-label">{t('theme')}</span>
+      <Select value={preference} onValueChange={(value) => setPreference(value as ThemePreference)}>
+        <SelectTrigger className="w-auto min-w-[4rem]" aria-label={t('theme')}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent align="end" sideOffset={0}>
+          <SelectGroup>
+            {themePreferences.map((key) => (
+              <SelectItem value={key} key={key}>
+                {labels[key]}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 
@@ -55,6 +88,7 @@ export const UserPreferences = () => {
 
   return (
     <Form {...form} className="space-y-6">
+      <ThemeSelector />
       <FormField
         name="language"
         render={({ field }) => (

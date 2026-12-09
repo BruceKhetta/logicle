@@ -14,7 +14,7 @@ export function MostActiveAssistants({ className, items, colorMap }: Params) {
       <div className="space-y-8 pr-4">
         {sorted.map((item) => {
           const id = item.assistantId ?? ''
-          const color = colorMap.get(id) ?? '#000000'
+          const color = colorMap.get(id) ?? '#888888'
           return (
             <div className="flex items-center" key={id || item.name}>
               <div

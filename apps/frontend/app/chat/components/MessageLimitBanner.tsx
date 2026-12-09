@@ -21,7 +21,7 @@ export function MessageLimitBanner({ variant, count, className }: MessageLimitBa
         'block border-t px-4 py-1.5',
         isBlock
           ? 'border-destructive/40 bg-destructive/10 text-destructive'
-          : 'border-amber-300/60 bg-amber-50 text-amber-800',
+          : 'border-amber-300/60 bg-amber-50 text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200',
         className
       )}
     >

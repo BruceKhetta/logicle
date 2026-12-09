@@ -166,10 +166,11 @@ module.exports = {
             'code::after': { content: '""' },
             // Optionally, you can also adjust code styling:
             code: {
-              color: '#4B5563',
+              // Theme-aware: see --inline-code-* in styles/globals.css.
+              color: 'hsl(var(--inline-code-foreground))',
               borderRadius: '0.25rem',
 
-              backgroundColor: '#F3F4F6',
+              backgroundColor: 'hsl(var(--inline-code-background))',
               'padding-top': '0.3rem',
               'padding-bottom': '0.3rem',
               'padding-left': '0.15rem',

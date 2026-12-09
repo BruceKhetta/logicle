@@ -85,7 +85,7 @@ export const EditableLink: FC<Props> = ({
       </Link>
       {isRenaming && (
         <input
-          className="absolute top-1 bottom-1 right-1 left-1 pl-1 bg-transparent overflow-hidden overflow-ellipsis border-neutral-400 text-left text-h3 leading-3 outline-none focus:border-neutral-100"
+          className="absolute top-1 bottom-1 right-1 left-1 pl-1 bg-transparent overflow-hidden overflow-ellipsis border-input text-left text-h3 leading-3 outline-none focus:border-neutral-100"
           type="text"
           value={renameValue}
           onFocus={(event) => moveCaretToEnd(event.currentTarget)}

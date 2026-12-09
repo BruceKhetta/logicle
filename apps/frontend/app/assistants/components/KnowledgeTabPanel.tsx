@@ -254,7 +254,7 @@ export const KnowledgeTabPanel = ({ form, visible, className, modelId, assistant
                 <div>
                   <FormLabel className="flex items-center gap-3 p-1"></FormLabel>
                   {allUploads.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+                    <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                       <IconMistOff size={48} className="mb-2" />
                       <span className="text-sm">{t('no-files-uploaded')}</span>
                     </div>
@@ -318,7 +318,7 @@ export const KnowledgeTabPanel = ({ form, visible, className, modelId, assistant
               onDragLeave={handleDragLeave}
               onDragOver={handleDragOver}
               className={`flex flex-col p-12 items-center gap-4 border-dashed border-4 ${
-                isDragActive ? 'bg-blue-100' : 'bg-white'
+                isDragActive ? 'bg-blue-100 dark:bg-blue-950/40' : 'bg-background'
               }`}
             >
               <IconUpload size={32} />

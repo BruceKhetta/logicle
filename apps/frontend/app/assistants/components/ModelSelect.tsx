@@ -170,7 +170,7 @@ export default function ModelSelect({
           {value ? (
             <ModelRow showBackend={showBackend} model={value} />
           ) : (
-            <span className="truncate text-gray">{placeholder}</span>
+            <span className="truncate text-muted-foreground">{placeholder}</span>
           )}
           <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
         </button>

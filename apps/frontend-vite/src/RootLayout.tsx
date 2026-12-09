@@ -26,7 +26,17 @@ export function RootLayout() {
       <ThemeProvider>
         <LayoutConfigProvider>
           <ConfirmationModalContextProvider>
-            <Toaster toastOptions={{ duration: 4000 }} />
+            <Toaster
+              toastOptions={{
+                duration: 4000,
+                // Theme-aware (react-hot-toast defaults to a white toast).
+                style: {
+                  background: 'hsl(var(--popover))',
+                  color: 'hsl(var(--popover-foreground))',
+                  border: '1px solid hsl(var(--border))',
+                },
+              }}
+            />
             <EnvironmentProvider>
               {isPublicAuthRoute ? (
                 <ClientI18nProvider>

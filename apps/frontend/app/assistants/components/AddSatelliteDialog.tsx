@@ -34,7 +34,7 @@ export const AddSatelliteDialog = ({ onClose, onAddSatellites, candidates }: Pro
   const columns = [
     column(t('table-column-name'), (s: dto.SatelliteListItem) => <span>{s.name}</span>),
     column(t('status'), (s: dto.SatelliteListItem) => (
-      <span className={s.connected ? 'text-green-700' : 'text-muted-foreground'}>
+      <span className={s.connected ? 'text-green-700 dark:text-green-400' : 'text-muted-foreground'}>
         {s.connected ? t('connected') : t('disconnected')}
       </span>
     )),

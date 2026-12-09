@@ -123,7 +123,7 @@ const Signup = () => {
           </div>
         </Form>
       </div>
-      <p className="text-center text-sm text-gray-600 pt-2">
+      <p className="text-center text-sm text-muted-foreground pt-2">
         {t('already-have-an-account')}&nbsp;
         <Link href="/auth/login">{t('sign-in')}</Link>
       </p>

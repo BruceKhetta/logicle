@@ -1,5 +1,6 @@
 'use client'
 import { AppMenu } from '@/components/app/app-menu'
+import { ThemeToggle } from '@/components/app/theme-toggle'
 import {
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
@@ -70,7 +71,10 @@ const MobileLayout: React.FC<Props> = ({ leftBar, leftBarCollapsible, children }
             <MessageSquare size={22} />
           </Link>
         </div>
-        <AppMenu withNavigation />
+        <div className="flex items-center">
+          <ThemeToggle size={22} />
+          <AppMenu withNavigation />
+        </div>
       </header>
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">{children}</div>
       {LeftBar && (
@@ -132,7 +136,8 @@ const StandardLayout: React.FC<Props> = ({ leftBar, children }) => {
           </Link>
           {environment.enableSatellitesUi && <SatelliteNavIcon />}
         </div>
-        <div>
+        <div className="flex flex-col items-center gap-2">
+          <ThemeToggle />
           <AppMenu />
         </div>
       </div>

@@ -10,6 +10,7 @@ import { parseDocument } from 'yaml'
 import { extractApiKeysFromOpenApiSchema, mapErrors, validateSchema } from '@/lib/openapi'
 import { ToolFormWithConfig } from './toolFormTypes'
 import { SecretEditor } from './SecretEditor'
+import { useTheme } from '@/components/providers/themeContext'
 
 export type OpenApiConfig = {
   spec: string
@@ -25,6 +26,7 @@ interface Props {
 
 const OpenApiToolFields = ({ form, apiKeys, setApiKeys }: Props) => {
   const { t } = useTranslation()
+  const { theme } = useTheme()
 
   // Mock YAML linting function
   const yamlLinter = async (view: EditorView) => {
@@ -114,6 +116,7 @@ const OpenApiToolFields = ({ form, apiKeys, setApiKeys }: Props) => {
           <FormItem label={t('openapi-spec')}>
             <CodeMirror
               height="400px"
+              theme={theme}
               value={(field.value ?? '') as string}
               onChange={(value) => field.onChange(value)}
               basicSetup={false}

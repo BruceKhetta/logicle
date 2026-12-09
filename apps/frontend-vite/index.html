@@ -28,6 +28,11 @@
         font-family: 'Red Hat Display', ui-sans-serif, system-ui, sans-serif;
       }
     </style>
+    <!-- Applies the stored Light/Dark/System theme before first paint (no
+         flash of the wrong theme). A classic external script, not inline,
+         because the shell's CSP is `script-src 'self'`; served from
+         apps/frontend/public and allowlisted in staticFrontendVite.ts. -->
+    <script src="/theme-init.js"></script>
     <title>Logicle</title>
   </head>
   <body class="overflow-hidden h-full">

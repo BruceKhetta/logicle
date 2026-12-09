@@ -287,7 +287,7 @@ async function checkPageAndApiAccessControl() {
   }
 
   console.log('Smoke: public static assets are servable without a session')
-  for (const path of ['/favicon.ico', '/robots.txt', '/openapi.yaml']) {
+  for (const path of ['/favicon.ico', '/robots.txt', '/openapi.yaml', '/theme-init.js']) {
     const res = await fetchNoRedirect(path)
     if (res.status !== 200) {
       throw new Error(`GET ${path} unauthenticated -> ${res.status}, expected 200`)

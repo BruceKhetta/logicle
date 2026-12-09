@@ -50,7 +50,7 @@ export const WorkspaceSelector: FC<WorkspaceSelectorParams> = () => {
           <div className="flex flex-row w-full items-center justify-center">
             <LetterAvatar
               fill={workspaceContext.workspace ? undefined : 'transparent'}
-              border={workspaceContext.workspace ? undefined : '1px solid #d0d0d0'}
+              border={workspaceContext.workspace ? undefined : '1px solid hsl(var(--border))'}
               color={workspaceContext.workspace ? undefined : 'gray'}
               name={workspaceContext.workspace?.name ?? '. . .'}
             />

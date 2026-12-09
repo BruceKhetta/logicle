@@ -166,7 +166,7 @@ export const Chat = ({
                 type="button"
                 title={t('scroll-to-end-of-conversation')}
                 aria-label={t('scroll-to-end-of-conversation')}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-foreground shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-foreground shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary"
                 onClick={handleScrollDown}
               >
                 <IconArrowDown size={18} />

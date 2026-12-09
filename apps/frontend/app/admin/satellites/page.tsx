@@ -45,7 +45,7 @@ const AdminSatellitesPage = () => {
       headerClass: 'text-center',
       renderer: (satellite) => (
         <div className="text-center">
-          <span className="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700">
+          <span className="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
             {satellite.kind === 'ephemeral' ? 'Personal Bridge' : 'Registered'}
           </span>
         </div>
@@ -67,7 +67,7 @@ const AdminSatellitesPage = () => {
         <div className="text-center">
           <span
             className={`text-xs px-2 py-1 rounded-full ${
-              satellite.connected ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+              satellite.connected ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300' : 'bg-muted text-muted-foreground'
             }`}
           >
             {satellite.connected ? `● ${t('connected')}` : `○ ${t('disconnected')}`}
@@ -90,15 +90,15 @@ const AdminSatellitesPage = () => {
       <div className="space-y-6">
         <div className="grid grid-cols-3 gap-4">
           <div className="border rounded-lg p-4">
-            <div className="text-sm text-gray-600">Total Satellites</div>
+            <div className="text-sm text-muted-foreground">Total Satellites</div>
             <div className="text-3xl font-bold mt-2">{filteredSatellites.length}</div>
           </div>
           <div className="border rounded-lg p-4">
-            <div className="text-sm text-gray-600">Registered</div>
+            <div className="text-sm text-muted-foreground">Registered</div>
             <div className="text-3xl font-bold mt-2">{registeredSatellites.length}</div>
           </div>
           <div className="border rounded-lg p-4">
-            <div className="text-sm text-gray-600">Personal Bridges</div>
+            <div className="text-sm text-muted-foreground">Personal Bridges</div>
             <div className="text-3xl font-bold mt-2">{ephemeralSatellites.length}</div>
           </div>
         </div>
@@ -127,7 +127,7 @@ const AdminSatellitesPage = () => {
 
         {!isLoading && filteredSatellites.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-gray-500">No satellites found</p>
+            <p className="text-muted-foreground">No satellites found</p>
           </div>
         )}
       </div>
